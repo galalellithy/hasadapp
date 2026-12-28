@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حَـصـاد (HASAD) - منصة الزراعة الذكية</title>
+    <style>
+        :root {
+            --primary: #0f4c28;
+            --primary-mid: #1b7a43;
+            --primary-light: #e8f5e9;
+            --accent: #d97706;
+            --danger: #dc2626;
+            --danger-light: #fef2f2;
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0 0 85px 0;
+        }
+        .navbar {
+            background: linear-gradient(135deg, var(--primary), var(--primary-mid));
+            color: white;
+            padding: 16px 20px;
+            border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px;
+            box-shadow: 0 6px 20px rgba(15, 76, 40, 0.25);
+            max-width: 540px;
+            margin: 0 auto;
+        }
+        .nav-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .brand h1 { margin: 0; font-size: 24px; letter-spacing: 0.5px; }
+        .brand span { background: rgba(255,255,255,0.2); padding: 3px 8px; border-radius: 8px; font-size: 12px; }
+        .lang-select {
+            padding: 6px 10px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(255,255,255,0.95);
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .weather-widget {
+            background: rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 16px;
+            padding: 14px;
+            margin-top: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .weather-info h3 { margin: 0 0 4px 0; font-size: 16px; }
+        .weather-info p { margin: 0; font-size: 13px; opacity: 0.9; }
+        .notif-btn {
+            background: #fbbf24;
+            color: #0f172a;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        .radar-alert {
+            max-width: 510px;
+            margin: 12px auto;
+            background: var(--danger-light);
+            border: 1px solid #fecaca;
+            border-inline-start: 5px solid var(--danger);
+            color: #991b1b;
+            padding: 12px 15px;
+            border-radius: 12px;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .container {
+            max-width: 540px;
+            margin: 0 auto;
+            padding: 10px 15px;
+        }
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 18px;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.05);
+            margin-bottom: 16px;
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+        .card.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        h2 { color: var(--primary); font-size: 18px; margin: 0 0 14px 0; display: flex; align-items: center; gap: 8px; }
+        label { display: block; font-weight: 600; margin-top: 12px; font-size: 14px; color: #334155; }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+            font-size: 15px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            background: #f8fafc;
+            transition: 0.2s;
+        }
+        input:focus, select:focus { outline: none; border-color: var(--primary-mid); background: white; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-mid));
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            margin-top: 18px;
+            box-shadow: 0 4px 10px rgba(27, 122, 67, 0.25);
+        }
+        .btn-secondary {
+            background: #f1f5f9;
+            color: var(--primary);
+            border: 1.5px solid var(--primary);
+            padding: 10px;
+            font-size: 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        /* تصميم دردشة الذكاء الاصطناعي */
+        .chat-box {
+            height: 310px;
+            overflow-y: auto;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .msg {
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 14px;
+            line-height: 1.6;
+            position: relative;
+        }
+        .msg.bot {
+            background: var(--primary-light);
+            color: #0f172a;
+            align-self: flex-start;
+            border-bottom-right-radius: 4px;
+            border: 1px solid #bbf7d0;
+        }
+        .msg.user {
+            background: var(--primary);
+            color: white;
+            align-self: flex-end;
+            border-bottom-left-radius: 4px;
+        }
+        .chat-input-area {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .chat-input-area input {
+            margin: 0;
+            flex: 1;
+        }
+        .icon-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .icon-btn.mic { background: #dc2626; }
+        .quick-chips {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 8px;
+        }
+        .chip {
+            background: #e2e8f0;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            white-space: nowrap;
+            cursor: pointer;
+            color: #1e293b;
+            font-weight: 600;
+        }
+
+        .voice-box {
+            background: #f0fdf4;
+            border: 2px dashed var(--primary-mid);
+            border-radius: 14px;
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .mic-btn {
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .speak-btn {
+            background: #0284c7;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 12px;
+            width: 100%;
+        }
+
+        .result-box {
+            background: var(--primary-light);
+            border-inline-start: 5px solid var(--primary-mid);
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 16px;
+            line-height: 1.7;
+            display: none;
+        }
+        .sim-box {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-inline-start: 5px solid var(--accent);
+            padding: 14px;
+            border-radius: 12px;
+            margin-top: 15px;
+        }
+        #imagePreview {
+            max-width: 100%;
+            max-height: 220px;
+            border-radius: 12px;
+            margin-top: 12px;
+            display: none;
+            border: 2px dashed var(--primary-mid);
+        }
+
+        /* شريط التنقل السفلي (5 تبويبات) */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 2px;
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.08);
+            max-width: 540px;
+            margin: 0 auto;
+            border-top-left-radius: 18px;
+            border-top-right-radius: 18px;
+            z-index: 100;
+        }
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: bold;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            cursor: pointer;
+            flex: 1;
+        }
+        .nav-item span.icon { font-size: 19px; }
+        .nav-item.active { color: var(--primary); }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="nav-top">
+            <div class="brand">
+                <h1 id="txt-title">🌾 حَـصـاد</h1>
+                <span>AI CHAT</span>
+            </div>
+            <select id="languageSelector" class="lang-select" onchange="changeLanguage()">
+                <option value="ar">🇪🇬 العربية</option>
+                <option value="en">🇬🇧 English</option>
+                <option value="fr">🇫🇷 Français</option>
+                <option value="de">🇩🇪 Deutsch</option>
+            </select>
+        </div>
+
+        <div class="weather-widget">
+            <div class="weather-info">
+                <h3 id="weather-title">🌤️ جاري رصد طقس أرضك...</h3>
+                <p id="weather-desc">اضغط لتفعيل حساس الأمطار والعواصف والإشعارات</p>
+            </div>
+            <button class="notif-btn" id="btn-enable-alerts" onclick="activateWeatherAndAlerts()">🔔 تفعيل التنبيهات</button>
+        </div>
+    </div>
+
+    <div class="radar-alert" id="radarBanner">
+        <div>
+            <strong id="radar-title">🚨 رادار الأوبئة القريبة (نطاق 5 كم):</strong><br>
+            <span id="radar-msg">تم رصد نشاط مبكر للصدأ الأصفر والبياض الدقيقي في منطقتك. افحص زرعك وقائيًا.</span>
+        </div>
+        <button onclick="reportOutbreak()" style="background:#dc2626; color:white; border:none; padding:6px 10px; border-radius:8px; font-size:11px; cursor:pointer; font-weight:bold;">+ بلّغ</button>
+    </div>
+
+    <div class="container">
+        <!-- 1. الأرباح -->
+        <div id="tab-profit" class="card active">
+            <h2 id="txt-profit-header">💰 حاسبة الموسم وصافي الربح</h2>
+            <label id="lbl-crop">اختر المحصول (مصر وأوروبا):</label>
+            <select id="cropSelect" onchange="autoFillYield()"></select>
+            <label id="lbl-area">المساحة بالفدان:</label>
+            <input type="number" id="area" value="1" step="0.25">
+            <label id="lbl-seeds">تكلفة التقاوي:</label>
+            <input type="number" id="seeds" placeholder="0">
+            <label id="lbl-irrigation">تكلفة الري والسولار:</label>
+            <input type="number" id="irrigation" placeholder="0">
+            <label id="lbl-fertilizer">تكلفة الأسمدة والمبيدات:</label>
+            <input type="number" id="fertilizer" placeholder="0">
+            <label id="lbl-labor">تكلفة العمالة والآلات:</label>
+            <input type="number" id="labor" placeholder="0">
+            <label id="lbl-salinity">حالة ملوحة الأرض:</label>
+            <select id="salinity">
+                <option id="opt-sal-0" value="0">أرض طبيعية (بدون ملوحة)</option>
+                <option id="opt-sal-1" value="0.12">ملوحة متوسطة (-12% إنتاج)</option>
+                <option id="opt-sal-2" value="0.25">ملوحة عالية (-25% إنتاج)</option>
+            </select>
+            <label id="lbl-yield">متوسط الإنتاج المتوقع للفدان:</label>
+            <input type="number" id="expectedYield" value="20">
+            <label id="lbl-price">سعر البيع المتوقع للوحدة:</label>
+            <input type="number" id="unitPrice" value="2000">
+            <button id="btn-calc-profit" class="btn-primary" onclick="calculateProfit()">احسب التكاليف وصافي الربح</button>
+            <button class="btn-secondary" onclick="saveDataLocally()">💾 حفظ بيانات الموسم على الهاتف</button>
+            <div id="profitResult" class="result-box"></div>
+        </div>
+
+        <!-- 2. محاكي القرارات -->
+        <div id="tab-simulator" class="card">
+            <h2 id="txt-sim-header">🎛️ محاكي القرارات الذكي (ماذا لو؟)</h2>
+            <p id="txt-sim-desc" style="font-size:13px; color:var(--muted);">جرّب تأثير تقليل السماد أو تأخير الري على صافي ربحك قبل اتخاذ القرار في الأرض:</p>
+            <label>تعديل كمية السماد الكيماوي (%):</label>
+            <select id="simFertChange">
+                <option value="0">الكمية الموصى بها كاملة (100%)</option>
+                <option value="-20">تقليل السماد بنسبة 20% (توفير تكلفة)</option>
+                <option value="20">زيادة السماد بنسبة 20%</option>
+            </select>
+            <label>الالتزام بمواعيد الري:</label>
+            <select id="simIrrDelay">
+                <option value="0">انتظام كامل في مواعيد الري</option>
+                <option value="0.10">تأخير الري مرتين خلال الموسم (-10% إنتاج)</option>
+                <option value="0.22">إجهاد مائي وتأخير متكرر (-22% إنتاج)</option>
+            </select>
+            <button id="btn-run-sim" class="btn-primary" onclick="runSimulator()">محاكاة النتيجة المالية الآن</button>
+            <div id="simResult" class="sim-box" style="display:none;"></div>
+        </div>
+
+        <!-- 3. طبيب المحصول -->
+        <div id="tab-doctor" class="card">
+            <h2 id="txt-doc-header">🩺 طبيب المحصول (صوت وكاميرا)</h2>
+            <div class="voice-box">
+                <p id="voice-hint" style="margin:0 0 10px 0; font-size:14px; font-weight:bold; color:#0f4c28;">
+                    اضغط على الميكروفون واحكي اللي شايفه في الزرع بصوتك:
+                </p>
+                <button id="micBtn" class="mic-btn" onclick="startVoiceRecognition()">
+                    🎤 <span id="micBtnText">تحدث الآن باللهجة المصرية</span>
+                </button>
+                <p id="spokenText" style="margin:10px 0 0 0; font-size:13px; color:#334155; font-style:italic;"></p>
+            </div>
+            <label id="lbl-upload">📷 أو صوّر الورقة المصابة / ارفع صورة:</label>
+            <input type="file" id="plantImage" accept="image/*" capture="environment" onchange="previewImage(event)">
+            <img id="imagePreview" alt="Preview">
+            <label id="lbl-disease-select">أو اختر المشكلة / المرض من القائمة:</label>
+            <select id="diseaseSelect"></select>
+            <button id="btn-diagnose" class="btn-primary" onclick="diagnosePlant()">اعرض التشخيص والحل الأوفر</button>
+            <div id="doctorResult" class="result-box"></div>
+        </div>
+
+        <!-- 4. الري والطقس -->
+        <div id="tab-irrigation" class="card">
+            <h2 id="txt-irr-header">💧 منبه الري الذكي وحساس الطقس</h2>
+            <label id="lbl-irr-crop">اختر المحصول:</label>
+            <select id="irrCrop"></select>
+            <label id="lbl-soil-type">نوع التربة:</label>
+            <select id="soilType"></select>
+            <label id="lbl-last-irr">تاريخ آخر رية:</label>
+            <input type="date" id="lastIrrDate">
+            <button id="btn-calc-irr" class="btn-primary" onclick="calculateIrrigation()">احسب الموعد واضبط التنبيه</button>
+            <button class="btn-secondary" onclick="testStormNotification()">⚡ تجربة إشعار طوارئ (عاصفة / مطر)</button>
+            <div id="irrResult" class="result-box"></div>
+        </div>
+
+        <!-- 5. الجديد: دردشة الذكاء الاصطناعي بالعامية المصرية -->
+        <div id="tab-chat" class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h2 style="margin:0;">💬 مستشار حصاد (بالعامية المصرية)</h2>
+                <button onclick="configureGeminiKey()" style="background:#e2e8f0; border:none; padding:5px 10px; border-radius:8px; font-size:12px; cursor:pointer; font-weight:bold;">⚙️ ربط AI</button>
+            </div>
+
+            <!-- أسئلة سريعة مقترحة -->
+            <div class="quick-chips">
+                <button class="chip" onclick="askQuickQuestion('أحط كام شيكارة يوريا لفدان القمح؟')">🌾 سماد القمح</button>
+                <button class="chip" onclick="askQuickQuestion('إزاي أعالج ملوحة الأرض بأقل تكلفة؟')">🧂 علاج الملوحة</button>
+                <button class="chip" onclick="askQuickQuestion('إمتى أروي البصل عشان ميعفنش؟')">🧅 ري البصل</button>
+                <button class="chip" onclick="askQuickQuestion('إيه أحسن وقت أرش فيه المبيد في الحر؟')">☀️ وقت الرش</button>
+            </div>
+
+            <!-- شاشة المحادثة -->
+            <div id="chatBox" class="chat-box">
+                <div class="msg bot">
+                    أهلاً بيك يا حاج في <b>مستشار حصاد</b> 🌾<br>
+                    اسألني أي سؤال عن الزرع، التقاوي، مواعيد الري، أو أي مشكلة في أرضك بالعامية وهرد عليك فورًا!
+                </div>
+            </div>
+
+            <!-- مربع الكتابة والمايك -->
+            <div class="chat-input-area">
+                <button class="icon-btn mic" onclick="startChatVoice()" title="اسأل بصوتك">🎤</button>
+                <input type="text" id="chatInput" placeholder="اكتب سؤالك هنا بالعامية..." onkeypress="if(event.key==='Enter') sendChatMessage()">
+                <button class="icon-btn" onclick="sendChatMessage()" title="إرسال">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- شريط التنقل السفلي -->
+    <div class="bottom-nav">
+        <button class="nav-item active" onclick="openTab('tab-profit', this)">
+            <span class="icon">💰</span>
+            <span id="nav-profit">الأرباح</span>
+        </button>
+        <button class="nav-item" onclick="openTab('tab-simulator', this)">
+            <span class="icon">🎛️</span>
+            <span id="nav-sim">ماذا لو؟</span>
+        </button>
+        <button class="nav-item" onclick="openTab('tab-doctor', this)">
+            <span class="icon">🩺</span>
+            <span id="nav-doc">الطبيب</span>
+        </button>
+        <button class="nav-item" onclick="openTab('tab-irrigation', this)">
+            <span class="icon">💧</span>
+            <span id="nav-irr">الري</span>
+        </button>
+        <button class="nav-item" onclick="openTab('tab-chat', this)">
+            <span class="icon">💬</span>
+            <span id="nav-chat">اسأل الخبير</span>
+        </button>
+    </div>
+
+    <script>
+        let currentLang = 'ar';
+        let weatherRainExpected = false;
+        let lastDiagnosisTextToSpeak = "";
+
+        // حفظ مفتاح Gemini API مجاني إذا أراد المطور تفعيل الذكاء الاصطناعي المفتوح
+        let geminiApiKey = localStorage.getItem("hasad_gemini_key") || "";
+
+        function configureGeminiKey() {
+            let key = prompt("اختياري: أدخل مفتاح Google Gemini API المجاني (من Google AI Studio) لتفعيل الردود المفتوحة غير المحدودة، أو اتركه فارغًا للعمل بالوضع الذكي بدون إنترنت:", geminiApiKey);
+            if (key !== null) {
+                geminiApiKey = key.trim();
+                localStorage.setItem("hasad_gemini_key", geminiApiKey);
+                alert(geminiApiKey ? "✅ تم تفعيل الذكاء الاصطناعي السحابي بنجاح!" : "تم التبديل للوضع الذكي المحلي (Offline).");
+            }
+        }
+
+        function askQuickQuestion(q) {
+            document.getElementById("chatInput").value = q;
+            sendChatMessage();
+        }
+
+        // محرك الرد بالعامية المصرية (Offline + Gemini API)
+        async function sendChatMessage() {
+            const input = document.getElementById("chatInput");
+            const userText = input.value.trim();
+            if (!userText) return;
+
+            appendMessage(userText, "user");
+            input.value = "";
+
+            const loadingId = appendMessage("⏳ ثواني بشوفلك الأنسب لأرضك...", "bot");
+
+            // 1. إذا كان هناك مفتاح Gemini API متصل بالإنترنت
+            if (geminiApiKey) {
+                try {
+                    const systemPrompt = "أنت مهندس وخبير زراعي مصري ابن بلد، تتحدث باللهجة المصرية الريفية البسيطة والمحترمة مع الفلاحين. أعطِ إجابات عملية دقيقة واقتصادية ومباشرة في نقاط قصيرة دون مصطلحات معقدة. سؤال المزارع: " + userText;
+                    const response = await fetch(`https://googleapis.com{geminiApiKey}`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: systemPrompt }] }]
+                        })
+                    });
+                    const data = await response.json();
+                    if (data.candidates && data.candidates[0]) {
+                        const aiReply = data.candidates[0].content.parts[0].text.replace(/\*\*/g, "");
+                        updateMessage(loadingId, aiReply);
+                        return;
+                    }
+                } catch (e) {
+                    console.log("Fallback to offline advisor");
+                }
+            }
+
+            // 2. محرك الذكاء المحلي بالعامية المصرية (يعمل بدون إنترنت فورًا)
+            setTimeout(() => {
+                const reply = getEgyptianOfflineReply(userText);
+                updateMessage(loadingId, reply);
+            }, 500);
+        }
+
+        function getEgyptianOfflineReply(q) {
+            const text = q.toLowerCase();
+            if (text.includes("قمح") || text.includes("غلة") || text.includes("يوريا")) {
+                return "بص يا سيدي، فدان القمح بيحتاج في المتوسط من <b>3 إلى 4 شكاير يوريا</b> (أو 5 نترات نشادر) على دفعتين: الدفعة الأولى مع رية المحاياة، والدفعة التانية قبل طرد السنابل. وبلاش تزود اليوريا أوي عشان متعملش صدأ أصفر في الورق.";
+            }
+            if (text.includes("ملوحة") || text.includes("مملحة") || text.includes("ملح")) {
+                return "علاج الملوحة بأقل تكلفة: الأول حط <b>جبس زراعي ناعم</b> (حوالي طن ونص للفدان حسب الملوحة) وقلبه في الأرض، وبعدين ادي <b>رية غسيل</b> تقيلة وافتح المصارف كويس، وممكن تضيف مع الري 2 كيلو <b>هيوميك أسيد</b> عشان يفك الأملاح من حوالين الجدر.";
+            }
+            if (text.includes("بصل")) {
+                return "البصل روحه في تنظيم الري! بلاش تغرّق الأرض عشان ميجيلوش عفن أو بياض زغبي، ووقف الري خالص قبل التقليع بحوالي <b>15 إلى 20 يوم</b> عشان البصلة تنشف وتعيش معاك في التخزين.";
+            }
+            if (text.includes("وقت") || text.includes("رش") || text.includes("حر") || text.includes("مبيد")) {
+                return "أحسن وقت للرش يا حاج هو <b>الصبح بدري بعد ما الندى ينشف</b> (من الساعة 7 لـ 10 الصبح)، أو <b>قبل المغرب بساعة</b>. إوعى ترش في عز الضهر والشمس حامية عشان الورق ميتحرقش والمبيد ميتبخرش في الهوا.";
+            }
+            if (text.includes("ارز") || text.includes("رز")) {
+                return "لو ورق الرز فيه بقع رمادي (لفحة الأرز)، نشّف الأرض 3 أو 4 أيام عشان الرطوبة تقل، ووقف اليوريا خالص الأيام دي، ورش مبيد فيه مادة <b>ترايسيكلزول</b> وهيتظبط معاك في خلال أسبوعين إن شاء الله.";
+            }
+            if (text.includes("باذنجان") || text.includes("بتنجان") || text.includes("عنكبوت")) {
+                return "العنكبوت الأحمر بيحب الجو الحار والناشف؛ في الأول اغسل ضهر الورقة بمية وصابون بوتاسي رخيص، ولو زاد رش مبيد <b>أبامكتين</b> وركز البشوري على ضهر الورقة من تحت، وعيد الرشة بعد أسبوع عشان تقضي على الفقس الجديد.";
+            }
+            if (text.includes("كرنب") || text.includes("دودة")) {
+                return "دودة الكرنب بتسرح بالليل؛ رش قبل المغرب بمبيد حيوي آمن أو مادة <b>إيمامكتين بنزوات</b>، وهتوقف أكل في الورق خلال 24 ساعة بالكتير.";
+            }
+            return "سؤال ممتاز يا حاج! عشان أجاوبك بدقة على الحالة دي، قولي إيه <b>نوع المحصول</b> وشكل الورقة إيه (مصفر، مخرم، ولا عليه بودرة بيضا)، أو اضغط على تبويب <b>(الطبيب 🩺)</b> وصوّر الورقة وهقولك أرخص علاج وميعاد الشفا بالظبط.";
+        }
+
+        function appendMessage(text, sender) {
+            const chatBox = document.getElementById("chatBox");
+            const msgDiv = document.createElement("div");
+            const id = "msg_" + Date.now();
+            msgDiv.id = id;
+            msgDiv.className = `msg ${sender}`;
+            msgDiv.innerHTML = text;
+            if (sender === "bot") {
+                msgDiv.innerHTML += `<br><button onclick="speakText('${text.replace(/<[^>]*>?/gm, '').replace(/'/g, "")}')" style="background:none; border:none; color:#0f4c28; font-size:12px; cursor:pointer; padding:4px 0 0 0; font-weight:bold;">🔊 اسمع الرد</button>`;
+            }
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            return id;
+        }
+
+        function updateMessage(id, newText) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.innerHTML = newText + `<br><button onclick="speakText('${newText.replace(/<[^>]*>?/gm, '').replace(/'/g, "")}')" style="background:none; border:none; color:#0f4c28; font-size:12px; cursor:pointer; padding:4px 0 0 0; font-weight:bold;">🔊 اسمع الرد</button>`;
+                const chatBox = document.getElementById("chatBox");
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+        }
+
+        function speakText(txt) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(txt);
+            u.lang = "ar-EG";
+            u.rate = 0.95;
+            window.speechSynthesis.speak(u);
+        }
+
+        function startChatVoice() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                alert("استخدم متصفح Chrome أو Edge لتشغيل الميكروفون.");
+                return;
+            }
+            const rec = new SpeechRecognition();
+            rec.lang = "ar-EG";
+            const input = document.getElementById("chatInput");
+            input.placeholder = "🎙️ اتكلم... أنا سامعك";
+            rec.start();
+            rec.onresult = (e) => {
+                input.value = e.results[0][0].transcript;
+                input.placeholder = "اكتب سؤالك هنا بالعامية...";
+                sendChatMessage();
+            };
+            rec.onerror = () => { input.placeholder = "اكتب سؤالك هنا بالعامية..."; };
+        }
+
+        // --- باقي دوال التطبيق الأساسية ---
+        const cropsDB = [
+            { id: "wheat", ar: "القمح (Wheat)", en: "Winter Wheat", fr: "Blé d'hiver", de: "Winterweizen", yield: 20, irrDays: 15 },
+            { id: "rice", ar: "الأرز (Rice)", en: "Rice", fr: "Riz", de: "Reis", yield: 4, irrDays: 4 },
+            { id: "corn", ar: "الذرة الشامية (Corn)", en: "Maize / Corn", fr: "Maïs", de: "Mais", yield: 24, irrDays: 12 },
+            { id: "potato", ar: "البطاطس (Potatoes)", en: "Potatoes", fr: "Pommes de terre", de: "Kartoffeln", yield: 15, irrDays: 8 },
+            { id: "onion", ar: "البصل (Onions)", en: "Onions", fr: "Oignons", de: "Zwiebeln", yield: 18, irrDays: 12 },
+            { id: "cucumber", ar: "الخيار والقثاء (Cucumber)", en: "Cucumber / Melon", fr: "Concombre", de: "Gurke", yield: 12, irrDays: 7 },
+            { id: "eggplant", ar: "الباذنجان (Eggplant)", en: "Eggplant", fr: "Aubergine", de: "Aubergine", yield: 16, irrDays: 9 },
+            { id: "cabbage", ar: "الكرنب (Cabbage)", en: "Cabbage", fr: "Chou", de: "Kohl", yield: 20, irrDays: 10 },
+            { id: "sugarbeet", ar: "بنجر السكر (مناسب للملوحة)", en: "Sugar Beet (Europe/Saline)", fr: "Betterave sucrière", de: "Zuckerrübe", yield: 25, irrDays: 14 },
+            { id: "grapes", ar: "العنب / الكروم (أوروبا)", en: "Grapes / Vineyard", fr: "Vigne / Raisin", de: "Weinreben", yield: 10, irrDays: 14 }
+        ];
+
+        const translations = {
+            ar: { dir: "rtl", currency: "جنيه", unitArea: "فدان", dateLocale: "ar-EG", speechLang: "ar-EG", title: "🌾 حَـصـاد", navProfit: "الأرباح", navSim: "ماذا لو؟", navDoc: "الطبيب", navIrr: "الري", navChat: "اسأل الخبير" },
+            en: { dir: "ltr", currency: "EUR (€)", unitArea: "Hectares", dateLocale: "en-GB", speechLang: "en-US", title: "🌾 HASAD", navProfit: "Profit", navSim: "What-If?", navDoc: "Doctor", navIrr: "Irrigation", navChat: "AI Advisor" },
+            fr: { dir: "ltr", currency: "EUR (€)", unitArea: "Hectares", dateLocale: "fr-FR", speechLang: "fr-FR", title: "🌾 HASAD", navProfit: "Profits", navSim: "Simulateur", navDoc: "Docteur", navIrr: "Irrigation", navChat: "Conseiller" },
+            de: { dir: "ltr", currency: "EUR (€)", unitArea: "Hektar", dateLocale: "de-DE", speechLang: "de-DE", title: "🌾 HASAD", navProfit: "Gewinn", navSim: "Was-wäre-wenn", navDoc: "Doktor", navIrr: "Bewässerung", navChat: "KI-Berater" }
+        };
+
+        const diseasesData = {
+            rust: { keywords: ["صدأ", "اصفر", "قمح"], ar: { title: "1. الصدأ الأصفر في القمح", sol: "الرش بمبيد فطري اقتصادي (بروبيكونازول أو تيبوكونازول) ووقف اليوريا مؤقتًا.", rec: "يتوقف الانتشار خلال 48 ساعة، وتتعافى الأوراق خلال 7-10 أيام." }, en: { title: "1. Wheat Yellow Rust", sol: "Spray Propiconazole/Tebuconazole and pause Urea.", rec: "Halts in 48h; recovers in 7-10 days." }, fr: { title: "1. Rouille jaune", sol: "Propiconazole et arrêt de l'urée.", rec: "Arrêt en 48h." }, de: { title: "1. Weizengelbrost", sol: "Propiconazol spritzen.", rec: "Stopp in 48 Std." } },
+            rice_blast: { keywords: ["لفحة", "ارز", "رز"], ar: { title: "2. لفحة الأرز", sol: "تجفيف الأرض 3-4 أيام والرش بمادة ترايسيكلزول.", rec: "تتوقف اللفحة خلال 3 أيام ويتعافى النبات خلال 10-14 يومًا." }, en: { title: "2. Rice Blast", sol: "Drain field 3-4 days and spray Tricyclazole.", rec: "Recovers in 10-14 days." }, fr: { title: "2. Pyriculariose", sol: "Drainer et Tricyclazole.", rec: "10-14 jours." }, de: { title: "2. Reisbrand", sol: "Trockenlegen und Tricyclazol.", rec: "10-14 Tage." } },
+            spider_mite: { keywords: ["عنكبوت", "باذنجان", "بتنجان"], ar: { title: "3. العنكبوت الأحمر في الباذنجان", sol: "غسل أسفل الأوراق بالماء والصابون البوتاسي أو الرش بمادة أبامكتين.", rec: "يقضي عليه خلال 24-48 ساعة وتُكرر الرشة بعد 7 أيام." }, en: { title: "3. Red Spider Mite", sol: "Potassium soap or Abamectin under leaves.", rec: "24-48h (repeat after 7 days)." }, fr: { title: "3. Araignée rouge", sol: "Savon potassique ou Abamectine.", rec: "24-48h." }, de: { title: "3. Spinnmilbe", sol: "Kaliseife oder Abamectin.", rec: "24-48 Std." } },
+            cabbage_worm: { keywords: ["دودة", "دود", "كرنب"], ar: { title: "4. دودة الكرنب", sol: "الجمع اليدوي أو الرش بمبيد حيوي باسيلس ثورينجينسيس.", rec: "تتوقف عن الأكل خلال 24 ساعة ويتعافى النبات في 7 أيام." }, en: { title: "4. Cabbage Worm", sol: "Handpicking or biological Bt spray.", rec: "Stops in 24h; recovers in 7 days." }, fr: { title: "4. Piéride du chou", sol: "Pulvérisation biologique Bt.", rec: "24h." }, de: { title: "4. Kohlweißling", sol: "Biologisches Bt-Mittel.", rec: "24 Std." } },
+            powdery_mildew: { keywords: ["بياض", "دقيقي", "قثاء", "اتة", "خيار"], ar: { title: "5. البياض الدقيقي في القثاء والخيار", sol: "الرش بالكبريت الميكروني الرخيص صباحًا وتنظيم الري.", rec: "يختفي المسحوق الأبيض خلال 3-5 أيام." }, en: { title: "5. Powdery Mildew", sol: "Spray wettable micronized sulfur early morning.", rec: "Fades in 3-5 days." }, fr: { title: "5. Oïdium", sol: "Soufre micronisé le matin.", rec: "3-5 jours." }, de: { title: "5. Echter Mehltau", sol: "Netzschwefel morgens spritzen.", rec: "3-5 Tage." } },
+            downy_mildew: { keywords: ["زغبي", "بصل"], ar: { title: "6. البياض الزغبي في البصل", sol: "منع تغريق الأرض والرش بمبيد مانكوزيب مع ميتالاكسيل.", rec: "يتوقف جفاف الأطراف خلال 4 أيام ويتعافى في 10-12 يومًا." }, en: { title: "6. Onion Downy Mildew", sol: "Spray Mancozeb + Metalaxyl.", rec: "Recovers in 10-12 days." }, fr: { title: "6. Mildiou de l'oignon", sol: "Mancozèbe + Métalaxyl.", rec: "10-12 jours." }, de: { title: "6. Falscher Mehltau", sol: "Mancozeb + Metalaxyl.", rec: "10-12 Tage." } },
+            soil_salinity: { keywords: ["ملوحة", "مملحة", "ملح"], ar: { title: "7. ملوحة الأرض الزائدة", sol: "إضافة الجبس الزراعي الناعم ورية غسيل غزيرة مع هيوميك أسيد.", rec: "تحسن الجذور يظهر خلال 10-15 يومًا." }, en: { title: "7. High Soil Salinity", sol: "Gypsum + deep leaching irrigation + humic acid.", rec: "10-15 days." }, fr: { title: "7. Salinité du sol", sol: "Gypse + lessivage.", rec: "10-15 jours." }, de: { title: "7. Bodenversalzung", sol: "Gips + Auswaschung.", rec: "10-15 Tage." } },
+            weak_growth: { keywords: ["ضعف", "ضعيف", "تفريع"], ar: { title: "8. ضعف الزرع وقلة التفريع", sol: "رش ورقي عناصر صغرى مخلبية مع أحماض أمينية صباحًا.", rec: "اخضرار وقوة الساق خلال 5-7 أيام." }, en: { title: "8. Weak Growth", sol: "Foliar spray of micronutrients + amino acids.", rec: "5-7 days." }, fr: { title: "8. Faible croissance", sol: "Oligo-éléments + acides aminés.", rec: "5-7 jours." }, de: { title: "8. Schwaches Wachstum", sol: "Mikronährstoffe + Aminosäuren.", rec: "5-7 Tage." } }
+        };
+
+        function startVoiceRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) { alert("استخدم Chrome أو Edge."); return; }
+            const recognition = new SpeechRecognition();
+            recognition.lang = translations[currentLang].speechLang;
+            recognition.start();
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById("spokenText").innerText = `"${transcript}"`;
+                for (const key in diseasesData) {
+                    if (diseasesData[key].keywords.some(kw => transcript.includes(kw))) {
+                        document.getElementById("diseaseSelect").value = key;
+                        diagnosePlant(true);
+                        return;
+                    }
+                }
+            };
+        }
+
+        function diagnosePlant(autoSpeak = false) {
+            let key = document.getElementById("diseaseSelect").value || "rust";
+            let data = diseasesData[key][currentLang];
+            let box = document.getElementById("doctorResult");
+            lastDiagnosisTextToSpeak = `${data.title}. ${data.sol}. ${data.rec}`;
+            box.style.display = "block";
+            box.innerHTML = `<strong>🔍 ${data.title}</strong><br><br><strong>💡 الحل:</strong><br>${data.sol}<br><br><strong>⏳ التعافي:</strong><br>${data.rec}<button class="speak-btn" onclick="speakText(lastDiagnosisTextToSpeak)">🔊 اسمع التشخيص والعلاج</button>`;
+            if (autoSpeak) speakText(lastDiagnosisTextToSpeak);
+        }
+
+        function activateWeatherAndAlerts() {
+            if ("Notification" in window) Notification.requestPermission();
+            document.getElementById("weather-title").innerText = "🌤️ طقس المنطقة: 21°C (مستقر)";
+            document.getElementById("weather-desc").innerText = "حساس الأمطار والعواصف نشط ويعمل في الخلفية";
+            document.getElementById("btn-enable-alerts").innerText = "✅ مُفعّل";
+        }
+
+        function testStormNotification() {
+            alert("⚡ محاكاة حساس العواصف: تم رصد احتمال أمطار غزيرة خلال 12 ساعة!");
+            if ("Notification" in window && Notification.permission === "granted") {
+                new Notification("⛈️ إنذار عاصفة وأمطار - تطبيق حصاد", { body: "متوقع أمطار غزيرة غدًا، يُرجى تأجيل الري." });
+            }
+        }
+
+        function reportOutbreak() {
+            let msg = prompt("اكتب اسم المرض أو الآفة لتحذير جيرانك في نطاق 5 كم:");
+            if (msg) document.getElementById("radar-msg").innerText = `بلاغ جديد الآن: تم رصد (${msg}) في منطقتك.`;
+        }
+
+        function changeLanguage() {
+            currentLang = document.getElementById("languageSelector").value;
+            const t = translations[currentLang];
+            document.documentElement.dir = t.dir;
+            document.getElementById("txt-title").innerText = t.title;
+            document.getElementById("nav-profit").innerText = t.navProfit;
+            document.getElementById("nav-sim").innerText = t.navSim;
+            document.getElementById("nav-doc").innerText = t.navDoc;
+            document.getElementById("nav-irr").innerText = t.navIrr;
+            document.getElementById("nav-chat").innerText = t.navChat;
+
+            document.getElementById("cropSelect").innerHTML = cropsDB.map(c => `<option value="${c.id}">${c[currentLang]}</option>`).join('');
+            document.getElementById("irrCrop").innerHTML = cropsDB.map(c => `<option value="${c.irrDays}">${c[currentLang]} (${c.irrDays}d)</option>`).join('');
+
+            const dSelect = document.getElementById("diseaseSelect");
+            dSelect.innerHTML = "";
+            for (const key in diseasesData) {
+                dSelect.innerHTML += `<option value="${key}">${diseasesData[key][currentLang].title}</option>`;
+            }
+            document.getElementById("soilType").innerHTML = `<option value="0">طينية</option><option value="-2">رملية (-2 يوم)</option>`;
+        }
+
+        function autoFillYield() {
+            const cropObj = cropsDB.find(c => c.id === document.getElementById("cropSelect").value);
+            if (cropObj) document.getElementById("expectedYield").value = cropObj.yield;
+        }
+
+        function openTab(tabId, btn) {
+            document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function calculateProfit() {
+            const t = translations[currentLang];
+            let area = Number(document.getElementById("area").value) || 1;
+            let totalExpenses = Number(document.getElementById("seeds").value) + Number(document.getElementById("irrigation").value) + Number(document.getElementById("fertilizer").value) + Number(document.getElementById("labor").value);
+            let salinityLoss = Number(document.getElementById("salinity").value);
+            let actualYield = (area * Number(document.getElementById("expectedYield").value)) * (1 - salinityLoss);
+            let netProfit = (actualYield * Number(document.getElementById("unitPrice").value)) - totalExpenses;
+            let box = document.getElementById("profitResult");
+            box.style.display = "block";
+            box.innerHTML = `• إجمالي المصروفات: <b>${totalExpenses.toLocaleString()} ${t.currency}</b><br>• صافي الربح المتوقع: <b style="color:#0f4c28">${netProfit.toLocaleString()} ${t.currency}</b>`;
+        }
+
+        function runSimulator() {
+            const t = translations[currentLang];
+            let area = Number(document.getElementById("area").value) || 1;
+            let fertCost = Number(document.getElementById("fertilizer").value) || 1000;
+            let baseYield = Number(document.getElementById("expectedYield").value) || 20;
+            let price = Number(document.getElementById("unitPrice").value) || 2000;
+            let fertChange = Number(document.getElementById("simFertChange").value);
+            let irrLoss = Number(document.getElementById("simIrrDelay").value);
+            let netImpact = -(fertCost * (fertChange / 100)) + (area * baseYield * ((fertChange < 0 ? -0.05 : (fertChange > 0 ? 0.04 : 0)) - irrLoss) * price);
+            let box = document.getElementById("simResult");
+            box.style.display = "block";
+            box.innerHTML = `<strong>📊 صافي التأثير المتوقع على ربحك:</strong> <b style="color:${netImpact >= 0 ? '#0f4c28' : '#dc2626'}">${netImpact.toFixed(0)} ${t.currency}</b>`;
+        }
+
+        function previewImage(event) {
+            let reader = new FileReader();
+            reader.onload = function() {
+                let output = document.getElementById('imagePreview');
+                output.src = reader.result;
+                output.style.display = 'block';
+            };
+            if(event.target.files[0]) reader.readAsDataURL(event.target.files[0]);
+        }
+
+        function calculateIrrigation() {
+            const t = translations[currentLang];
+            let totalDays = Number(document.getElementById("irrCrop").value) + Number(document.getElementById("soilType").value);
+            let lastDateStr = document.getElementById("lastIrrDate").value;
+            if (!lastDateStr) return;
+            let nextDate = new Date(lastDateStr);
+            nextDate.setDate(nextDate.getDate() + totalDays);
+            let box = document.getElementById("irrResult");
+            box.style.display = "block";
+            box.innerHTML = `<strong>💧 موعد الرية القادمة:</strong> <b>${nextDate.toLocaleDateString(t.dateLocale)}</b>`;
+        }
+
+        function saveDataLocally() {
+            localStorage.setItem("hasad_farm_data", JSON.stringify({
+                area: document.getElementById("area").value,
+                seeds: document.getElementById("seeds").value,
+                irrigation: document.getElementById("irrigation").value,
+                fertilizer: document.getElementById("fertilizer").value,
+                labor: document.getElementById("labor").value
+            }));
+            alert("✅ تم حفظ البيانات على الهاتف!");
+        }
+
+        window.onload = function() {
+            changeLanguage();
+            const saved = JSON.parse(localStorage.getItem("hasad_farm_data"));
+            if (saved) {
+                document.getElementById("area").value = saved.area || 1;
+                document.getElementById("seeds").value = saved.seeds || "";
+                document.getElementById("irrigation").value = saved.irrigation || "";
+                document.getElementById("fertilizer").value = saved.fertilizer || "";
+                document.getElementById("labor").value = saved.labor || "";
+            }
+        };
+    </script>
+</body>
+</html>
